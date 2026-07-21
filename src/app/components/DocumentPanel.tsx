@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { FileUp, Type } from "lucide-react";
 
 interface Props {
   mode: "pdf" | "text";
@@ -59,29 +60,31 @@ export default function DocumentPanel({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="card p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-700">
-          2 · Document source
-        </h2>
-        <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 text-xs">
+        <h3 className="text-sm font-semibold">2 · Document source</h3>
+        <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 text-xs dark:border-white/15">
           <button
             type="button"
             onClick={() => setMode("pdf")}
-            className={`px-3 py-1.5 ${
-              mode === "pdf" ? "bg-brand text-white" : "bg-white text-slate-600 hover:bg-slate-50"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 transition ${
+              mode === "pdf"
+                ? "bg-brand text-white"
+                : "bg-white/60 text-slate-600 hover:bg-white dark:bg-transparent dark:text-slate-300"
             }`}
           >
-            Upload PDF
+            <FileUp size={12} /> PDF
           </button>
           <button
             type="button"
             onClick={() => setMode("text")}
-            className={`px-3 py-1.5 ${
-              mode === "text" ? "bg-brand text-white" : "bg-white text-slate-600 hover:bg-slate-50"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 transition ${
+              mode === "text"
+                ? "bg-brand text-white"
+                : "bg-white/60 text-slate-600 hover:bg-white dark:bg-transparent dark:text-slate-300"
             }`}
           >
-            Paste text
+            <Type size={12} /> Text
           </button>
         </div>
       </div>
@@ -100,16 +103,19 @@ export default function DocumentPanel({
               handleFile(e.dataTransfer.files?.[0]);
             }}
             onClick={() => inputRef.current?.click()}
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-8 text-center transition ${
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
               dragging
                 ? "border-brand bg-brand/5"
-                : "border-slate-300 hover:border-brand/60 hover:bg-slate-50"
+                : "border-slate-300 hover:border-brand/60 hover:bg-slate-50 dark:border-white/15 dark:hover:bg-white/5"
             }`}
           >
-            <p className="text-sm text-slate-600">
+            <FileUp className="mb-2 text-brand" size={22} />
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               {fileName ? (
                 <>
-                  <span className="font-medium text-slate-800">{fileName}</span>{" "}
+                  <span className="font-medium text-slate-800 dark:text-slate-100">
+                    {fileName}
+                  </span>{" "}
                   ready · click to replace
                 </>
               ) : (
@@ -127,9 +133,7 @@ export default function DocumentPanel({
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
           </div>
-          {fileError && (
-            <p className="mt-2 text-xs text-red-600">{fileError}</p>
-          )}
+          {fileError && <p className="mt-2 text-xs text-red-500">{fileError}</p>}
           {pdfBase64 && (
             <button
               type="button"
@@ -138,7 +142,7 @@ export default function DocumentPanel({
                 setFileName(null);
                 if (inputRef.current) inputRef.current.value = "";
               }}
-              className="mt-2 text-xs text-slate-500 hover:underline"
+              className="mt-2 text-xs text-slate-500 hover:underline dark:text-slate-400"
             >
               Remove file
             </button>
@@ -150,7 +154,7 @@ export default function DocumentPanel({
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste document text here (e.g. mortgage clauses, loan terms, any policy text)…"
-            className="h-40 w-full resize-y rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+            className="glass-input h-40 w-full resize-y"
           />
           <p className="mt-1 text-right text-xs text-slate-400">
             {text.length.toLocaleString()} chars

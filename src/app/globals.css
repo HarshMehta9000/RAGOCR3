@@ -3,23 +3,86 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-300;
 }
 
-/* Subtle scrollbar */
+html.dark body {
+  @apply bg-[#0a0a14] text-slate-100;
+}
+
+/* Aurora / mesh gradient background */
+.bg-aurora {
+  background:
+    radial-gradient(at 20% 20%, rgba(99, 102, 241, 0.35) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(236, 72, 153, 0.28) 0px, transparent 50%),
+    radial-gradient(at 75% 75%, rgba(6, 182, 212, 0.28) 0px, transparent 50%),
+    radial-gradient(at 10% 90%, rgba(139, 92, 246, 0.30) 0px, transparent 50%);
+  background-size: 200% 200%;
+}
+
+html.dark .bg-aurora {
+  background:
+    radial-gradient(at 20% 20%, rgba(99, 102, 241, 0.30) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(236, 72, 153, 0.22) 0px, transparent 50%),
+    radial-gradient(at 75% 75%, rgba(6, 182, 212, 0.22) 0px, transparent 50%),
+    radial-gradient(at 10% 90%, rgba(139, 92, 246, 0.26) 0px, transparent 50%);
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(110deg, #6366f1, #ec4899, #06b6d4, #8b5cf6);
+  background-size: 200% auto;
+  animation: gradient-pan 8s ease infinite;
+}
+
+.card {
+  @apply rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur transition-colors;
+}
+html.dark .card {
+  @apply border-white/10 bg-white/[0.03];
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand via-accent-violet to-accent bg-[length:200%_auto] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition hover:bg-[position:right_center] disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/60 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-white;
+}
+html.dark .btn-ghost {
+  @apply border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08];
+}
+
+.glass-input {
+  @apply rounded-xl border border-slate-300 bg-white/70 px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30;
+}
+html.dark .glass-input {
+  @apply border-white/15 bg-white/[0.04] text-slate-100 placeholder:text-slate-500;
+}
+
+/* Animated dashed connector used in flow diagrams */
+.flow-dash {
+  stroke-dasharray: 8 8;
+  animation: dash 18s linear infinite;
+}
+
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 *::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
+  @apply rounded-full bg-slate-300 dark:bg-white/20;
 }

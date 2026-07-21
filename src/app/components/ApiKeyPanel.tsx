@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 
 interface Props {
   apiKey: string;
@@ -19,20 +20,18 @@ export default function ApiKeyPanel({
   const [reveal, setReveal] = useState(false);
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="card p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-700">
-          1 · Groq API key{" "}
-          <span className="font-normal text-slate-400">
-            (required — your own free key)
-          </span>
-        </h2>
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <KeyRound size={15} className="text-brand" /> 1 · Groq API key
+          <span className="font-normal text-slate-400">(your own free key)</span>
+        </h3>
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="text-xs text-brand hover:underline"
+          className="inline-flex items-center gap-1 text-xs text-brand hover:underline"
         >
-          {show ? "Hide details" : "How is this secured?"}
+          <ShieldCheck size={12} /> {show ? "Hide" : "Secured how?"}
         </button>
       </div>
 
@@ -44,18 +43,18 @@ export default function ApiKeyPanel({
           placeholder="gsk_..."
           autoComplete="off"
           spellCheck={false}
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+          className="glass-input flex-1 font-mono"
         />
         <button
           type="button"
           onClick={() => setReveal((r) => !r)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50"
+          className="btn-ghost"
         >
           {reveal ? "Hide" : "Reveal"}
         </button>
       </div>
 
-      <label className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+      <label className="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
         <input
           type="checkbox"
           checked={remember}
@@ -67,24 +66,19 @@ export default function ApiKeyPanel({
       </label>
 
       {show && (
-        <div className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
-          <p className="mb-1 font-semibold text-slate-700">Key handling</p>
+        <div className="mt-4 rounded-lg bg-slate-100 p-3 text-xs leading-relaxed text-slate-600 dark:bg-white/5 dark:text-slate-300">
+          <p className="mb-1 font-semibold text-slate-700 dark:text-slate-200">Key handling</p>
           <ul className="list-disc space-y-1 pl-4">
             <li>
-              Stored only in your browser ({remember ? "localStorage" : "sessionStorage"}),
+              Stored only in your browser ({remember ? "localStorage" : "sessionStorage"}) —
               never in the deployment, env vars, or server logs.
             </li>
             <li>
-              Sent exclusively to this site&apos;s own <code>/api/ask</code>{" "}
-              endpoint over HTTPS, which forwards it to Groq and discards it
-              immediately.
+              Sent only to this site&apos;s <code>/api/ask</code> endpoint over HTTPS,
+              which forwards it to Groq and discards it immediately.
             </li>
             <li>
-              No database, no cookies, no analytics. Clear it anytime with the
-              button below or by clearing site data.
-            </li>
-            <li>
-              Get a free key at{" "}
+              No database, no cookies, no analytics. Get a free key at{" "}
               <a
                 href="https://console.groq.com/keys"
                 target="_blank"
