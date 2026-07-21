@@ -1,5 +1,15 @@
 # TripleOCR-Rag — Interactive RAG walkthrough
 
+**Live:** _link will appear here after deploy_ · **Demos:** `public/` GIFs
+
+<p align="center">
+  <img src="public/pipeline-flow.gif" width="100%" alt="Animated pipeline: a document flowing through ingest → extract → chunk → embed → retrieve → rerank → cited answer" />
+</p>
+<p align="center">
+  <img src="public/vector-search.gif" width="49%" alt="Interactive 3D vector retrieval across domains" />
+  <img src="public/site-tour.gif" width="49%" alt="Tour of the site" />
+</p>
+
 A mature, multimodal walkthrough of **Retrieval-Augmented Generation**, deployable on the
 **free tiers of Vercel or Netlify**. It explains how RAG works (architectures, hybrid
 search, embeddings), shows an accurate interactive 3D view of vector retrieval, covers

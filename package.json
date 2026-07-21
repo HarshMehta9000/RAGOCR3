@@ -28,7 +28,10 @@
     "@types/react-dom": "18.3.0",
     "@types/three": "^0.160.0",
     "autoprefixer": "10.4.19",
+    "gifenc": "^1.0.3",
+    "pngjs": "^7.0.0",
     "postcss": "8.4.39",
+    "puppeteer": "^24.43.1",
     "tailwindcss": "3.4.6",
     "tsx": "4.16.2",
     "typescript": "5.5.3"
