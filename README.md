@@ -1,6 +1,6 @@
 # TripleOCR-Rag: Interactive RAG walkthrough
 
-**Live:** _link will appear here after deploy_ · **Demos:** `public/` GIFs
+**Live:** https://ragocr3.vercel.app · **Demos:** `public/` GIFs
 
 <p align="center">
   <img src="public/pipeline-flow.gif" width="100%" alt="Animated pipeline: a document flowing through ingest → extract → chunk → embed → retrieve → rerank → cited answer" />

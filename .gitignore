@@ -9,3 +9,4 @@ out/
 .vercel/
 .netlify/
 next-env.d.ts
+.vercel
