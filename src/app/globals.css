@@ -24,7 +24,7 @@ html.dark body {
   @apply bg-[#0b0d12] text-slate-100;
 }
 
-/* Restrained, professional background — single subtle indigo/sky aura */
+/* Restrained, professional background; single subtle indigo/sky aura */
 .bg-aurora {
   background:
     radial-gradient(at 18% 14%, rgba(79, 70, 229, 0.16) 0px, transparent 55%),

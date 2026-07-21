@@ -21,7 +21,7 @@ const GENERATION_METRICS = [
 const EVAL_FRAMEWORKS = ["RAGAS", "TruLens", "DeepEval", "Arize Phoenix", "LangSmith"];
 
 const INPUT_GUARDS = [
-  { t: "PII / PHI redaction", d: "Detect and mask identifiers — names, DOB, MRN, SSN, account numbers — before they reach the model. HIPAA, GDPR, GLBA-aligned." },
+  { t: "PII / PHI redaction", d: "Detect and mask identifiers (names, DOB, MRN, SSN, account numbers) before they reach the model. HIPAA, GDPR, GLBA-aligned." },
   { t: "Secret & key scrubbing", d: "API keys, tokens and credentials pasted into a document are stripped so they can never leak into a prompt or response." },
   { t: "Trust boundary / on-prem vault", d: "A reversible token vault lives inside your VPC. The model only sees de-identified tags; originals never leave the boundary." },
   { t: "Prompt-injection & scope", d: "Flag embedded 'ignore previous instructions', indirect injection from document text, and refuse off-domain requests." },
@@ -29,7 +29,7 @@ const INPUT_GUARDS = [
 
 const OUTPUT_GUARDS = [
   { t: "Leak scan", d: "Re-scan every response for identifiers or secrets that slipped through; redact in-place before delivery to the user." },
-  { t: "Citation verification", d: "Cited sources are re-checked to actually support the claim — no phantom citations." },
+  { t: "Citation verification", d: "Cited sources are re-checked to actually support the claim; no phantom citations." },
   { t: "Contradiction detection", d: "Self-consistency checks stop conflicting or merged-wrong answers shipping." },
   { t: "Content & schema moderation", d: "Toxicity, policy filters, and structured-output validation; sensitive requests refused." },
 ];
@@ -58,7 +58,7 @@ export default function EvalsGuardrails() {
         <p className="mt-4 text-slate-600 dark:text-slate-300">
           A RAG system is only as good as its ability to prove it didn&apos;t lie. Evaluation
           measures quality continuously; guardrails constrain behavior in production. Both are
-          first-class — not afterthoughts.
+          first-class, not afterthoughts.
         </p>
       </div>
 

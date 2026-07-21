@@ -103,7 +103,7 @@ export default function DocumentPanel(props: Props) {
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste source text — a policy clause, claim note, filing excerpt, passage from a book…"
+            placeholder="Paste source text: a policy clause, claim note, filing excerpt, passage from a book…"
             className="input h-40 w-full resize-y"
           />
           <p className="mt-1 text-right text-xs text-slate-400">{text.length.toLocaleString()} chars</p>

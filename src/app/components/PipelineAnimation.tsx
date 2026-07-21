@@ -7,7 +7,7 @@ import {
   Play, Pause, RotateCcw, Lock, ShieldCheck, ShieldAlert, KeyRound, EyeOff, CheckCircle2,
 } from "lucide-react";
 
-// 9 stages — two amber guardrails gate the entry and exit of the model boundary.
+// 9 stages; two amber guardrails gate the entry and exit of the model boundary.
 const STAGES = [
   { key: "ingest", label: "Ingest", sub: "multimodal source", accent: "#4f46e5" },
   { key: "extract", label: "Extract", sub: "parse / OCR", accent: "#4f46e5" },
@@ -27,7 +27,7 @@ const DOC = {
     "Patient: J. Rivera",
     "DOB: 1979-04-12",
     "MRN: 4471-22-8890",
-    "CPT 99213 — office visit",
+    "CPT 99213, office visit",
     "Billed: $240.00",
     "Applied to deductible: $240.00",
     "Patient responsibility: $0.00",
@@ -49,7 +49,7 @@ const DOC = {
   answer: [
     { text: "The patient owes " },
     { text: "$0.00", cite: 3, strong: true },
-    { text: " — the $240 charge was applied to the deductible " },
+    { text: "; the $240 charge was applied to the deductible " },
     { text: "", cite: 2 },
     { text: "." },
   ],
@@ -81,7 +81,7 @@ export default function PipelineAnimation() {
     <div className="card overflow-hidden p-5 sm:p-6">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold">Live pipeline — a document&apos;s journey</h3>
+          <h3 className="text-sm font-semibold">Live pipeline: a document&apos;s journey</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             PII stays in your vault; the model only ever sees de-identified text.
           </p>
@@ -135,7 +135,7 @@ export default function PipelineAnimation() {
       <div className="mb-3 flex items-center justify-between">
         <span className="inline-flex items-center gap-2 text-xs font-medium" style={{ color: accent }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
-          {STAGES[stage].label} — {STAGES[stage].sub}
+          {STAGES[stage].label}: {STAGES[stage].sub}
         </span>
         <span className="font-mono text-[11px] text-slate-400">
           {String(stage + 1).padStart(2, "0")} / {String(STAGES.length).padStart(2, "0")}
@@ -220,7 +220,7 @@ function IngestView() {
         </div>
       </Vault>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Any modality enters — but raw PHI never leaves the trust boundary.
+        Any modality enters, but raw PHI never leaves the trust boundary.
       </p>
     </div>
   );
@@ -248,7 +248,7 @@ function ExtractView() {
         })}
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Raw text includes identifiers (highlighted) — flagged for redaction next.
+        Raw text includes identifiers (highlighted), flagged for redaction next.
       </p>
     </div>
   );
@@ -307,7 +307,7 @@ function ChunkView() {
         ))}
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        De-identified text is chunked with overlap — identifiers stay masked throughout.
+        De-identified text is chunked with overlap; identifiers stay masked throughout.
       </p>
     </div>
   );
@@ -445,7 +445,7 @@ function GenerateView() {
         </p>
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        The model answers from masked evidence — then the output passes a final guardrail.
+        The model answers from masked evidence; then the output passes a final guardrail.
       </p>
     </div>
   );
@@ -477,7 +477,7 @@ function GuardView() {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
         className="rounded-lg border border-alert/30 bg-alert/5 p-2.5 text-[11px] text-slate-600 dark:text-slate-300">
         <Lock size={11} className="mr-1 inline text-alert" />
-        Masked tokens can be resolved back to originals only inside your vault — never re-exposed unless policy permits.
+        Masked tokens can be resolved back to originals only inside your vault, never re-exposed unless policy permits.
       </motion.div>
     </div>
   );

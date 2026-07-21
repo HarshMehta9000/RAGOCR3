@@ -10,7 +10,7 @@ const STAGES = [
     failures: [
       { t: "Severed boundaries", d: "Fixed-size splits cut mid-sentence or mid-clause, orphaning a fact from its context." },
       { t: "Size trade-off", d: "Too small loses surrounding meaning; too large dilutes relevance and burns the context window." },
-      { t: "Structure loss", d: "Tables, lists and forms get flattened and scattered across chunks — fee tables and EOBs suffer most." },
+      { t: "Structure loss", d: "Tables, lists and forms get flattened and scattered across chunks; fee tables and EOBs suffer most." },
       { t: "Overlap drift", d: "Too little overlap breaks continuity; too much multiplies cost and duplicate retrievals." },
     ],
   },
@@ -19,7 +19,7 @@ const STAGES = [
     stage: "Embedding",
     color: "#3b82f6",
     failures: [
-      { t: "Domain mismatch", d: "Generic embeddings underperform on clinical, legal and financial vocabulary — synonyms outrank exact codes." },
+      { t: "Domain mismatch", d: "Generic embeddings underperform on clinical, legal and financial vocabulary; synonyms outrank exact codes." },
       { t: "Rare-term blindness", d: "ICD codes, ISINs, policy numbers and proper nouns map to weak, generic vectors." },
       { t: "Multilingual drift", d: "Cross-lingual spaces are noisier; mixed-language docs retrieve inconsistently." },
       { t: "Quantization error", d: "Compressed vectors + ANN approximation compound, returning near-but-wrong neighbors." },
@@ -32,7 +32,7 @@ const STAGES = [
     failures: [
       { t: "Vocabulary mismatch", d: "Sparse misses paraphrase; dense misses exact keywords. Get the hybrid α wrong and both suffer." },
       { t: "Low recall", d: "ANN ef_search / nprobe too small, or top-k too tight, and the right passage never enters context." },
-      { t: "No rerank", d: "First-pass scores aren't precision-ordered — relevant chunks sit below noise without a cross-encoder." },
+      { t: "No rerank", d: "First-pass scores aren't precision-ordered; relevant chunks sit below noise without a cross-encoder." },
       { t: "Lost in the middle", d: "Even when retrieved, evidence buried mid-context is attended to poorly by the model." },
     ],
   },
@@ -41,7 +41,7 @@ const STAGES = [
     stage: "Generation",
     color: "#0d9488",
     failures: [
-      { t: "Hallucination", d: "The model generates plausible text beyond — or contrary to — the retrieved evidence." },
+      { t: "Hallucination", d: "The model generates plausible text beyond, or contrary to, the retrieved evidence." },
       { t: "Unfaithful synthesis", d: "Numbers, dates and names get transposed or conflated across sources." },
       { t: "Conflicting context", d: "Two passages disagree and the model silently picks one, or blends them into a wrong answer." },
       { t: "Citation failure", d: "Claims go un-cited, or are tagged with the wrong source, defeating verifiability." },
@@ -58,7 +58,7 @@ export default function FailureModes() {
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Where RAG fails</h2>
           <p className="mt-4 text-slate-600 dark:text-slate-300">
             RAG quality is the product of four stages. Each has characteristic failure
-            modes — and each is exactly what an evaluation should measure and a guardrail
+            modes, and each is exactly what an evaluation should measure and a guardrail
             should catch.
           </p>
         </div>

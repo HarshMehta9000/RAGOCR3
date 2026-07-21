@@ -69,7 +69,7 @@ export interface ScoredChunk extends Chunk {
   score: number;
 }
 
-// Okapi BM25 with k1=1.5, b=0.75 — standard defaults.
+// Okapi BM25 with k1=1.5, b=0.75 (standard defaults).
 export function retrieve(query: string, chunks: Chunk[], k = 5): ScoredChunk[] {
   if (chunks.length === 0) return [];
 

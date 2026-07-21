@@ -51,7 +51,7 @@ const CLUSTERS = [
 ];
 
 const QUERIES: { key: string; q: string; pos: [number, number, number]; domain: number; ans: string }[] = [
-  { key: "health", q: "Is this procedure covered?", pos: [-3.6, 2.0, -0.6], domain: 0, ans: "Covered — CPT 99213, in-network, deductible met (Sources 1, 2)." },
+  { key: "health", q: "Is this procedure covered?", pos: [-3.6, 2.0, -0.6], domain: 0, ans: "Covered. CPT 99213, in-network, deductible met (Sources 1, 2)." },
   { key: "insurance", q: "What's excluded under the policy?", pos: [3.3, 2.4, -1.2], domain: 1, ans: "Flood is excluded; $10k sublimit applies (Sources 1, 3)." },
   { key: "mortgage", q: "What's the rate and term?", pos: [-2.9, -2.3, 1.3], domain: 2, ans: "7.25% APR, 30-year fixed (Sources 1, 2)." },
   { key: "finance", q: "How did revenue trend?", pos: [2.7, -1.9, 1.6], domain: 3, ans: "$4.2B revenue, +12% YoY (Sources 1, 2)." },
@@ -231,7 +231,7 @@ export default function VectorSearch3D() {
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Vector retrieval, accurately</h2>
         <p className="mt-4 text-slate-600 dark:text-slate-300">
           Each dot is a document chunk positioned by its embedding. Semantically similar
-          chunks sit near each other and cluster by domain. Ask a question — its embedding
+          chunks sit near each other and cluster by domain. Ask a question; its embedding
           lands in space, and the retriever returns the nearest neighbors it will hand to
           the generator.
         </p>
@@ -306,7 +306,7 @@ export default function VectorSearch3D() {
           <div className="mt-auto rounded-xl border border-primary/20 bg-primary/5 p-4">
             <p className="text-xs uppercase tracking-wider text-slate-400">Grounded answer</p>
             <p className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-100">
-              {retrieved.length ? target.ans : "—"}
+              {retrieved.length ? target.ans : "No answer yet"}
             </p>
           </div>
           <p className="text-[11px] leading-relaxed text-slate-400">

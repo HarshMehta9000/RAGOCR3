@@ -22,7 +22,7 @@ export default function Hero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-pretty text-base text-slate-600 dark:text-slate-300 sm:text-lg">
-            A mature walkthrough of how RAG actually works — the different
+            A mature walkthrough of how RAG actually works: the different
             architectures, hybrid search, embedding families, an accurate 3D view of
             vector retrieval, where it fails, and how evals and guardrails keep it
             trustworthy. Works across healthcare claims, insurance, mortgages,

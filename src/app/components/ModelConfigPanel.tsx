@@ -159,7 +159,7 @@ export default function ModelConfigPanel({ slots, setSlots }: Props) {
                   </div>
                 </label>
                 <p className="text-[11px] leading-relaxed text-slate-400">
-                  Stored only in this browser&apos;s localStorage — never sent to the server
+                  Stored only in this browser&apos;s localStorage, never sent to the server
                   except as the Authorization header for your own request, over HTTPS.
                 </p>
               </div>

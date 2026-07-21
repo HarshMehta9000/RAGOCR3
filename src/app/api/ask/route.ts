@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Provide a question." }, { status: 400 });
   }
 
-  // 1. Acquire raw text — paste, PDF, or image (vision extraction via the model).
+  // 1. Acquire raw text: paste, PDF, or image (vision extraction via the model).
   let raw = text?.trim() ?? "";
   let pageCount = 1;
   let usedVisionExtraction = false;
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
   const context = buildContext(topK);
 
   // 3. Generate with the user-selected, OpenAI-compatible model. Only de-identified
-  //    context and a masked question are sent — no raw identifiers or secrets.
+  //    context and a masked question are sent; no raw identifiers or secrets.
   const messages: ChatMessage[] = [
     {
       role: "system",

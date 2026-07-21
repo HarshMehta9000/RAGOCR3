@@ -19,7 +19,7 @@ export interface MaskResult {
 }
 
 const patterns: { re: RegExp; category: Category }[] = [
-  // API keys / tokens / cloud secrets — checked first so they win over generic hex.
+  // API keys / tokens / cloud secrets, checked first so they win over generic hex.
   { re: /\b(sk-[A-Za-z0-9_]{20,})\b/g, category: "SECRET" },
   { re: /\b(gsk_[A-Za-z0-9_]{20,})\b/g, category: "SECRET" },
   { re: /\b(AKIA[0-9A-Z]{16})\b/g, category: "SECRET" },

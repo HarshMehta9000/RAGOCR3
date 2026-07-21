@@ -6,20 +6,20 @@ import {
 } from "lucide-react";
 
 const STEPS = [
-  { icon: FileText, title: "Ingest & extract", body: "Pull text from PDFs, transcribe images via vision models, or accept raw text. Mortgage packages, EOBs, policies, filings — all become plain text." },
+  { icon: FileText, title: "Ingest & extract", body: "Pull text from PDFs, transcribe images via vision models, or accept raw text. Mortgage packages, EOBs, policies, filings. All become plain text." },
   { icon: Boxes, title: "Chunk", body: "Split into ~800-char semantic chunks with overlap so context isn't severed mid-sentence. Tables and lists get structure-aware boundaries." },
   { icon: Search, title: "Retrieve", body: "Match the question against chunks. Hybrid search blends sparse (BM25) and dense (embeddings); a cross-encoder reranks for precision." },
   { icon: Sparkles, title: "Generate", body: "Top-k passages enter the prompt as evidence. The model answers strictly from them and tags each claim with its source." },
 ];
 
 const ARCHITECTURES = [
-  { icon: FileText, name: "Naive RAG", body: "Retrieve top-k, stuff into the prompt, generate. The baseline — simple, but retrieval quality is whatever the first pass returns." },
+  { icon: FileText, name: "Naive RAG", body: "Retrieve top-k, stuff into the prompt, generate. The baseline: simple, but retrieval quality is whatever the first pass returns." },
   { icon: Workflow, name: "Advanced RAG", body: "Adds pre-retrieval (query rewriting, HyDE, routing) and post-retrieval (reranking, context compression) to fix retrieval quality." },
-  { icon: Layers3, name: "Modular RAG", body: "Retriever, reranker, memory and generator become swappable modules — enabling iterative, adaptive, and retrieve-then-verify patterns." },
+  { icon: Layers3, name: "Modular RAG", body: "Retriever, reranker, memory and generator become swappable modules, enabling iterative, adaptive, and retrieve-then-verify patterns." },
   { icon: RefreshCw, name: "Self-RAG", body: "The model decides whether to retrieve at all, then self-reflects with tokens that judge relevance and faithfulness before answering." },
   { icon: ShieldCheck, name: "Corrective RAG", body: "A retrieval evaluator scores context quality; if poor, it falls back to external correction and refines before generation." },
   { icon: GitBranch, name: "RAG-Fusion", body: "Expands the query into sub-queries, retrieves for each, then fuses rankings (reciprocal rank fusion) for broader, more complete coverage." },
-  { icon: Network, name: "GraphRAG", body: "Builds a knowledge graph over documents and retrieves across entity relationships — suited to multi-hop and whole-corpus questions." },
+  { icon: Network, name: "GraphRAG", body: "Builds a knowledge graph over documents and retrieves across entity relationships, suited to multi-hop and whole-corpus questions." },
 ];
 
 const EMBEDDINGS = [
@@ -31,7 +31,7 @@ const EMBEDDINGS = [
 
 const DOMAINS = [
   { icon: Database, name: "Healthcare claims", body: "EOBs, CPT/ICD codes, clinical notes. Demands exact code matching and strict PHI guardrails.", color: "#4338ca" },
-  { icon: ShieldCheck, name: "Insurance", body: "Policies, endorsements, exclusions — long, nested, condition-heavy. Precise clause retrieval with citation is non-negotiable.", color: "#3b82f6" },
+  { icon: ShieldCheck, name: "Insurance", body: "Policies, endorsements, exclusions: long, nested, condition-heavy. Precise clause retrieval with citation is non-negotiable.", color: "#3b82f6" },
   { icon: FileText, name: "Mortgage", body: "200+ page packages, mixed scanned/digital, fee tables. OCR and table-aware chunking are central.", color: "#0ea5e9" },
   { icon: Database, name: "Finance", body: "10-Ks, transcripts, filings. Numerical and tabular; recency and exact figures matter.", color: "#06b6d4" },
   { icon: BookOpen, name: "Books & long-form", body: "Novels, manuals, research. Needs narrative context and larger windows to avoid recall failures.", color: "#0d9488" },
@@ -89,7 +89,7 @@ export default function RagExplainer() {
         <div>
           <h3 className="text-xl font-semibold">Embedding families</h3>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            How a chunk becomes a searchable vector — and the trade-offs of each.
+            How a chunk becomes a searchable vector, and the trade-offs of each.
           </p>
           <div className="mt-5 space-y-3">
             {EMBEDDINGS.map((e) => (
@@ -132,7 +132,7 @@ export default function RagExplainer() {
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
               <li><b className="text-slate-800 dark:text-slate-100">Weighted alpha:</b> normalize each score, blend with α. Needs calibration.</li>
               <li><b className="text-slate-800 dark:text-slate-100">Reciprocal Rank Fusion (RRF):</b> <code className="rounded bg-slate-100 px-1 dark:bg-white/10">score = Σ 1/(k + rank)</code>. Rank-based, no tuning.</li>
-              <li><b className="text-slate-800 dark:text-slate-100">Cross-encoder rerank:</b> score (query, doc) jointly — high precision, slower.</li>
+              <li><b className="text-slate-800 dark:text-slate-100">Cross-encoder rerank:</b> score (query, doc) jointly; high precision, slower.</li>
             </ul>
           </div>
 
@@ -140,7 +140,7 @@ export default function RagExplainer() {
             Dense catches <em>synonyms</em> and paraphrase; sparse catches <em>exact</em>{" "}
             codes, names and numbers. For a healthcare claim, missing ICD-10 code
             <code className="mx-1 rounded bg-slate-100 px-1 dark:bg-white/10">E11.9</code>
-            because the embedding thought it was &quot;close to diabetes&quot; is unacceptable —
+            because the embedding thought it was &quot;close to diabetes&quot; is unacceptable,
             which is why hybrid wins.
           </p>
         </div>
@@ -150,7 +150,7 @@ export default function RagExplainer() {
       <div className="mt-20">
         <h3 className="text-xl font-semibold">One pipeline, many domains</h3>
         <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-          The same architecture adapts across very different document types — the
+          The same architecture adapts across very different document types; the
           differences are in chunking, retrieval mix, and guardrails.
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

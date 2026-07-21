@@ -19,7 +19,7 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "TripleOCR-Rag · Retrieval-Augmented Generation, explained",
   description:
-    "A mature, multimodal walkthrough of Retrieval-Augmented Generation — types of RAG, hybrid search, embeddings, an accurate 3D view of vector retrieval, where RAG fails, and how evals and guardrails keep it trustworthy. Bring your own models.",
+    "A mature, multimodal walkthrough of Retrieval-Augmented Generation: types of RAG, hybrid search, embeddings, an accurate 3D view of vector retrieval, where RAG fails, and how evals and guardrails keep it trustworthy. Bring your own models.",
 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem('ocr-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`;

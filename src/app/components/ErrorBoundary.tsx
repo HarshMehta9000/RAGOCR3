@@ -19,7 +19,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: unknown) {
-    console.warn("Section disabled — likely no WebGL support:", error);
+    console.warn("Section disabled, likely no WebGL support:", error);
   }
 
   render() {

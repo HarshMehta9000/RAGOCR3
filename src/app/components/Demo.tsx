@@ -127,7 +127,7 @@ export default function Demo() {
               {slots.map((s, i) => (
                 <option key={s.id} value={s.id}>
                   {s.label || `Model ${i + 1}`}
-                  {s.apiKey.trim().length >= 8 && s.model.trim() ? "" : " — not configured"}
+                  {s.apiKey.trim().length >= 8 && s.model.trim() ? "" : " (not configured)"}
                 </option>
               ))}
             </select>
