@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, FileSearch, Layers3, ScanText } from "lucide-react";
-import RagFlowDiagram from "./RagFlowDiagram";
+import PipelineAnimation from "./PipelineAnimation";
 
 export default function Hero() {
   return (
@@ -51,16 +51,8 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="card mx-auto mt-14 max-w-5xl overflow-x-auto p-6 sm:p-8">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              The pipeline, end to end
-            </h2>
-            <span className="text-xs text-slate-400">animated flow</span>
-          </div>
-          <div className="h-[180px] sm:h-[220px]">
-            <RagFlowDiagram />
-          </div>
+        <div className="mx-auto mt-14 max-w-5xl">
+          <PipelineAnimation />
         </div>
       </div>
     </section>
