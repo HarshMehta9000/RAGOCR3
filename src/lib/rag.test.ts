@@ -25,11 +25,12 @@ test("retrieve ranks the chunk containing the answer highest", () => {
 
 test("buildContext formats sources", () => {
   const scored = [
-    { id: 0, text: "answer text", page: 2, charStart: 0, score: 0.5 },
+    { id: 0, text: "answer text", page: 2, charStart: 0, score: 12.5 },
   ];
   const ctx = buildContext(scored);
   assert.match(ctx, /Source 1/);
   assert.match(ctx, /page 2/);
+  assert.match(ctx, /bm25/);
 });
 
 test("retrieve handles empty corpus", () => {

@@ -1,106 +1,62 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, SendHorizontal, Sparkles } from "lucide-react";
-import ApiKeyPanel from "./ApiKeyPanel";
+import { Loader2, SendHorizontal, Sparkles, ScanText } from "lucide-react";
+import ModelConfigPanel from "./ModelConfigPanel";
 import DocumentPanel from "./DocumentPanel";
+import { emptySlots, type ModelSlot, type ModelConfig } from "@/lib/models";
 
-interface Source {
-  id: number;
-  page: number;
-  score: number;
-  snippet: string;
-}
+interface Source { id: number; page: number; score: number; snippet: string }
 interface AskResponse {
-  answer: string;
-  sources: Source[];
-  model?: string;
-  pageCount?: number;
-  chunkCount?: number;
+  answer: string; sources: Source[];
+  model?: { label?: string; model?: string };
+  pageCount?: number; chunkCount?: number;
+  usedVisionExtraction?: boolean;
+  retrieval?: { method: string; chunks: number };
 }
 interface Turn {
-  q: string;
-  a: string;
-  sources: Source[];
-  model?: string;
+  q: string; a: string; sources: Source[];
+  modelLabel?: string; usedVision?: boolean; method?: string;
   error?: boolean;
 }
 
-const SESSION_KEY = "groq_api_key";
-const LOCAL_KEY = "groq_api_key_remember";
-
 export default function Demo() {
-  const [apiKey, setApiKeyState] = useState("");
-  const [remember, setRemember] = useState(false);
-  const [mode, setMode] = useState<"pdf" | "text">("pdf");
+  const [slots, setSlots] = useState<ModelSlot[]>(emptySlots());
+  const [selectedId, setSelectedId] = useState<string>("m1");
+  const [mode, setMode] = useState<"pdf" | "image" | "text">("text");
   const [fileName, setFileName] = useState<string | null>(null);
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageMime, setImageMime] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+
+  const configured = slots.filter(
+    (s) => s.apiKey.trim().length >= 8 && s.baseUrl.trim() && s.model.trim(),
+  );
 
   useEffect(() => {
-    setHydrated(true);
-    try {
-      const remembered = localStorage.getItem(LOCAL_KEY);
-      if (remembered) {
-        setApiKeyState(remembered);
-        setRemember(true);
-      } else {
-        const s = sessionStorage.getItem(SESSION_KEY);
-        if (s) setApiKeyState(s);
-      }
-    } catch {
-      /* storage may be blocked */
+    if (configured.length && !configured.find((s) => s.id === selectedId)) {
+      setSelectedId(configured[0].id);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slots]);
 
-  const setApiKey = (v: string) => {
-    setApiKeyState(v);
-    try {
-      if (remember) localStorage.setItem(LOCAL_KEY, v);
-      else sessionStorage.setItem(SESSION_KEY, v);
-    } catch {
-      /* ignore */
-    }
-  };
-  const setRememberAndStore = (v: boolean) => {
-    setRemember(v);
-    try {
-      if (v) {
-        localStorage.setItem(LOCAL_KEY, apiKey);
-        sessionStorage.removeItem(SESSION_KEY);
-      } else {
-        sessionStorage.setItem(SESSION_KEY, apiKey);
-        localStorage.removeItem(LOCAL_KEY);
-      }
-    } catch {
-      /* ignore */
-    }
-  };
+  const hasSource =
+    mode === "pdf" ? !!pdfBase64 : mode === "image" ? !!imageBase64 : text.trim().length >= 20;
 
-  const clearKey = () => {
-    setApiKeyState("");
-    try {
-      localStorage.removeItem(LOCAL_KEY);
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const canAsk =
-    !!apiKey &&
-    question.trim().length >= 3 &&
-    (mode === "pdf" ? !!pdfBase64 : text.trim().length >= 20) &&
-    !loading;
+  const canAsk = !!configured.find((s) => s.id === selectedId) && question.trim().length >= 3 && hasSource && !loading;
 
   async function ask() {
     setErr(null);
     if (!canAsk) return;
+    const slot = slots.find((s) => s.id === selectedId)!;
+    const model: ModelConfig = {
+      id: slot.id, label: slot.label, baseUrl: slot.baseUrl, apiKey: slot.apiKey, model: slot.model,
+    };
     setLoading(true);
     const currentQ = question.trim();
     try {
@@ -108,100 +64,89 @@ export default function Demo() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          apiKey,
+          model,
           question: currentQ,
           text: mode === "text" ? text : undefined,
           pdfBase64: mode === "pdf" ? pdfBase64 : undefined,
-          fileName: mode === "pdf" ? fileName : undefined,
+          imageBase64: mode === "image" ? imageBase64 : undefined,
+          imageMime: mode === "image" ? imageMime ?? undefined : undefined,
+          fileName: fileName ?? undefined,
         }),
       });
       const data: AskResponse & { error?: string } = await res.json();
       if (!res.ok) {
         setErr(data.error || `Request failed (${res.status}).`);
-        setTurns((t) => [
-          ...t,
-          { q: currentQ, a: data.error || "Request failed.", sources: [], error: true },
-        ]);
+        setTurns((t) => [...t, { q: currentQ, a: data.error || "Request failed.", sources: [], error: true }]);
       } else {
-        setTurns((t) => [
-          ...t,
-          {
-            q: currentQ,
-            a: data.answer,
-            sources: data.sources,
-            model: data.model,
-          },
-        ]);
+        setTurns((t) => [...t, {
+          q: currentQ, a: data.answer, sources: data.sources,
+          modelLabel: data.model?.label || data.model?.model,
+          usedVision: data.usedVisionExtraction,
+          method: data.retrieval?.method,
+        }]);
       }
       setQuestion("");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Network error.";
-      setErr(msg);
+      setErr(e instanceof Error ? e.message : "Network error.");
     } finally {
       setLoading(false);
     }
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-      e.preventDefault();
-      ask();
-    }
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); ask(); }
   };
 
   return (
     <div className="space-y-4">
-      <ApiKeyPanel
-        apiKey={apiKey}
-        setApiKey={setApiKey}
-        remember={remember}
-        setRemember={setRememberAndStore}
-      />
-      {hydrated && apiKey && (
-        <div className="flex justify-end -mt-2">
-          <button
-            onClick={clearKey}
-            className="text-xs text-slate-400 hover:text-red-500"
-          >
-            Clear stored key
-          </button>
-        </div>
-      )}
+      <ModelConfigPanel slots={slots} setSlots={setSlots} />
 
       <DocumentPanel
-        mode={mode}
-        setMode={setMode}
-        fileName={fileName}
-        setFileName={setFileName}
-        pdfBase64={pdfBase64}
-        setPdfBase64={setPdfBase64}
-        text={text}
-        setText={setText}
+        mode={mode} setMode={setMode}
+        fileName={fileName} setFileName={setFileName}
+        pdfBase64={pdfBase64} setPdfBase64={setPdfBase64}
+        imageBase64={imageBase64} setImageBase64={setImageBase64}
+        imageMime={imageMime} setImageMime={setImageMime}
+        text={text} setText={setText}
       />
 
       <section className="card p-5">
-        <h3 className="text-sm font-semibold">3 · Ask</h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-sm font-semibold">3 · Ask</h3>
+          <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            Run with
+            <select
+              value={selectedId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="input py-1 text-xs"
+            >
+              {slots.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  {s.label || `Model ${i + 1}`}
+                  {s.apiKey.trim().length >= 8 && s.model.trim() ? "" : " — not configured"}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="e.g. What is the interest rate? When is the first payment due?"
-          className="glass-input mt-3 h-20 w-full resize-y"
+          placeholder="Ask something answerable from the source…"
+          className="input mt-3 h-20 w-full resize-y"
         />
+
         <div className="mt-3 flex items-center justify-between">
           <p className="text-xs text-slate-400">
-            {loading ? "Working…" : "⌘/Ctrl + Enter to send"}
+            {configured.length === 0
+              ? "Configure at least one model above to begin."
+              : loading ? "Working…" : "⌘/Ctrl + Enter to send"}
           </p>
           <button onClick={ask} disabled={!canAsk} className="btn-primary">
-            {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" /> Asking…
-              </>
-            ) : (
-              <>
-                <SendHorizontal size={16} /> Ask
-              </>
-            )}
+            {loading ? (<><Loader2 size={16} className="animate-spin" /> Asking…</>)
+                    : (<><SendHorizontal size={16} /> Ask</>)}
           </button>
         </div>
         {err && <p className="mt-2 text-xs text-red-500">{err}</p>}
@@ -211,41 +156,36 @@ export default function Demo() {
         <section className="space-y-4">
           {turns.map((t, i) => (
             <div key={i} className="card p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Question
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Question</p>
               <p className="mt-1 text-sm font-medium">{t.q}</p>
 
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Answer
-              </p>
-              <p
-                className={`mt-1 whitespace-pre-wrap text-sm leading-relaxed ${
-                  t.error ? "text-red-500" : "text-slate-700 dark:text-slate-200"
-                }`}
-              >
-                {!t.error && <Sparkles size={13} className="mr-1 inline text-accent" />}
+              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Answer</p>
+              <p className={`mt-1 whitespace-pre-wrap text-sm leading-relaxed ${t.error ? "text-red-500" : "text-slate-700 dark:text-slate-200"}`}>
+                {!t.error && <Sparkles size={13} className="mr-1 inline text-primary" />}
                 {t.a}
               </p>
 
+              {!t.error && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                  {t.modelLabel && <span className="tag font-mono">{t.modelLabel}</span>}
+                  {t.method && <span className="tag font-mono">retrieval: {t.method}</span>}
+                  {t.usedVision && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+                      <ScanText size={11} /> vision extraction
+                    </span>
+                  )}
+                </div>
+              )}
+
               {t.sources.length > 0 && (
                 <>
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Sources
-                  </p>
+                  <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Sources</p>
                   <ul className="mt-2 space-y-2">
                     {t.sources.map((s) => (
-                      <li
-                        key={s.id}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-white/10 dark:bg-white/5"
-                      >
+                      <li key={s.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-white/10 dark:bg-white/5">
                         <div className="mb-1 flex items-center justify-between">
-                          <span className="font-semibold text-slate-600 dark:text-slate-300">
-                            [Source {s.id}] · page {s.page}
-                          </span>
-                          <span className="text-slate-400">
-                            score {s.score.toFixed(3)}
-                          </span>
+                          <span className="font-semibold text-slate-600 dark:text-slate-300">[Source {s.id}] · page {s.page}</span>
+                          <span className="font-mono text-slate-400">bm25 {s.score.toFixed(2)}</span>
                         </div>
                         <p className="text-slate-600 dark:text-slate-400">{s.snippet}</p>
                       </li>

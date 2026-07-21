@@ -6,8 +6,9 @@ import { Github, Moon, Sun, Layers } from "lucide-react";
 const LINKS = [
   { href: "#how", label: "How RAG works" },
   { href: "#vector", label: "Vector search" },
-  { href: "#pipelines", label: "3 Pipelines" },
-  { href: "#demo", label: "Live demo" },
+  { href: "#failures", label: "Failure modes" },
+  { href: "#evals", label: "Evals & guardrails" },
+  { href: "#demo", label: "Run it" },
 ];
 
 export default function NavBar() {

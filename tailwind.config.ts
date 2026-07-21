@@ -1,5 +1,8 @@
 import type { Config } from "tailwindcss";
 
+// Disciplined palette: ONE primary (indigo), ONE accent (sky), ONE alert/contrast
+// (amber) used sparingly for the query vector + guardrail/alert semantics.
+// Data visualizations use a blue→teal sequential ramp within the same cool family.
 const config: Config = {
   darkMode: "class",
   content: [
@@ -9,20 +12,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          DEFAULT: "#6366f1",
-          dark: "#4f46e5",
-          light: "#818cf8",
+        primary: {
+          DEFAULT: "#4f46e5", // indigo-600
+          dark: "#4338ca",
+          light: "#6366f1",
         },
         accent: {
-          DEFAULT: "#ec4899",
-          cyan: "#06b6d4",
-          violet: "#8b5cf6",
+          DEFAULT: "#0ea5e9", // sky-500
+          dark: "#0284c7",
+        },
+        alert: {
+          DEFAULT: "#d97706", // amber-600 — used sparingly
+          soft: "#f59e0b",
         },
       },
       fontFamily: {
-        sans: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       keyframes: {
         "gradient-pan": {
@@ -31,29 +37,19 @@ const config: Config = {
         },
         float: {
           "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-12px)" },
+          "50%": { transform: "translateY(-10px)" },
         },
-        "pulse-ring": {
-          "0%": { transform: "scale(0.8)", opacity: "0.7" },
-          "100%": { transform: "scale(2.4)", opacity: "0" },
-        },
-        dash: {
-          to: { strokeDashoffset: "-1000" },
-        },
-        "spin-slow": {
-          to: { transform: "rotate(360deg)" },
-        },
-        shimmer: {
-          "100%": { transform: "translateX(100%)" },
+        dash: { to: { strokeDashoffset: "-1000" } },
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
         },
       },
       animation: {
-        "gradient-pan": "gradient-pan 8s ease infinite",
-        float: "float 6s ease-in-out infinite",
-        "pulse-ring": "pulse-ring 2.4s cubic-bezier(0.4,0,0.6,1) infinite",
-        dash: "dash 18s linear infinite",
-        "spin-slow": "spin-slow 24s linear infinite",
-        shimmer: "shimmer 2.5s infinite",
+        "gradient-pan": "gradient-pan 14s ease infinite",
+        float: "float 7s ease-in-out infinite",
+        dash: "dash 22s linear infinite",
+        "fade-up": "fade-up 0.5s ease-out both",
       },
     },
   },

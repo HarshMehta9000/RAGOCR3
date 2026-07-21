@@ -1,21 +1,35 @@
 import { NextResponse } from "next/server";
 import { chunkText, retrieve, buildContext } from "@/lib/rag";
 import { extractPdfText } from "@/lib/pdf";
+import type { ModelConfig } from "@/lib/models";
 
 export const runtime = "nodejs";
-export const maxDuration = 60; // works on Vercel; Netlify respects via config
-
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+export const maxDuration = 60;
 
 interface AskBody {
-  apiKey: string;
+  model: ModelConfig;
   question: string;
   text?: string;
-  pdfBase64?: string; // base64-encoded PDF bytes
+  pdfBase64?: string;
+  imageBase64?: string;
+  imageMime?: string;
   fileName?: string;
-  model?: string;
   k?: number;
+}
+
+interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content:
+    | string
+    | Array<
+        | { type: "text"; text: string }
+        | { type: "image_url"; image_url: { url: string } }
+      >;
+}
+
+function chatUrl(baseUrl: string): string {
+  const base = baseUrl.replace(/\/+$/, "");
+  return `${base}/chat/completions`;
 }
 
 export async function POST(req: Request) {
@@ -23,27 +37,32 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as AskBody;
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const { apiKey, question, text, pdfBase64, model, k } = body;
+  const { model, question, text, pdfBase64, imageBase64, imageMime } = body;
 
-  if (!apiKey || !/^gsk_[A-Za-z0-9_]{20,}$/.test(apiKey)) {
+  if (!model?.baseUrl || !model?.model) {
     return NextResponse.json(
-      { error: "Missing or malformed Groq API key." },
+      { error: "Select a configured model (base URL + model name)." },
+      { status: 400 },
+    );
+  }
+  if (!model.apiKey || model.apiKey.trim().length < 8) {
+    return NextResponse.json(
+      { error: "This model has no API key set. Add one in the model panel." },
       { status: 400 },
     );
   }
   if (!question || question.trim().length < 3) {
-    return NextResponse.json(
-      { error: "Please provide a question." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Provide a question." }, { status: 400 });
   }
 
-  // 1. Get raw text from paste or PDF.
+  // 1. Acquire raw text — paste, PDF, or image (vision extraction via the model).
   let raw = text?.trim() ?? "";
   let pageCount = 1;
+  let usedVisionExtraction = false;
+
   if (!raw && pdfBase64) {
     try {
       const bytes = Buffer.from(pdfBase64, "base64");
@@ -54,49 +73,67 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Could not read PDF. It may be a scanned/image-only document. This demo extracts embedded text only — for scanned PDFs, run the original notebooks locally with DocTR/Tesseract.",
+            "Couldn't read the PDF. If it's a scanned image, attach it as an image instead so a vision model can transcribe it.",
           detail: e instanceof Error ? e.message : String(e),
         },
         { status: 422 },
       );
     }
   }
+
+  if (!raw && imageBase64 && imageMime) {
+    // Multimodal path: ask the selected model to transcribe/extract from the image.
+    usedVisionExtraction = true;
+    try {
+      const extracted = await extractTextFromImage(model, imageBase64, imageMime);
+      raw = extracted;
+    } catch (e) {
+      return NextResponse.json(
+        {
+          error:
+            "Couldn't extract text from the image with this model. Use a vision-capable model (e.g. gpt-4o-mini) for image input.",
+          detail: e instanceof Error ? e.message : String(e),
+        },
+        { status: 422 },
+      );
+    }
+  }
+
   if (!raw || raw.length < 20) {
     return NextResponse.json(
       {
         error:
-          "No readable text found. Paste text or upload a text-based PDF (not a scanned image).",
+          "No readable source. Paste text, attach a text-based PDF, or attach an image (vision model required).",
       },
       { status: 400 },
     );
   }
 
-  // Cap input size to stay within function memory/time limits.
   const MAX_CHARS = 200_000;
   if (raw.length > MAX_CHARS) raw = raw.slice(0, MAX_CHARS);
 
-  // 2. Chunk + retrieve.
+  // 2. Chunk + retrieve (BM25 sparse retrieval).
   const chunks = chunkText(raw, 800, 150, pageCount);
-  const topK = retrieve(question, chunks, k ?? 5);
-  if (topK.length === 0 || topK[0].score === 0) {
+  const topK = retrieve(question, chunks, body.k ?? 5);
+  if (topK.length === 0 || topK.every((c) => c.score === 0)) {
     return NextResponse.json({
       answer:
-        "I couldn't find any relevant passages for that question in the provided document.",
+        "No relevant passages found for this question in the provided source.",
       sources: [],
       pageCount,
+      retrieval: { method: "bm25", chunks: chunks.length },
     });
   }
   const context = buildContext(topK);
 
-  // 3. Generate with Groq (user-supplied key, proxied so it never touches logs).
-  const usedModel = model || DEFAULT_MODEL;
-  const messages = [
+  // 3. Generate with the user-selected, OpenAI-compatible model.
+  const messages: ChatMessage[] = [
     {
       role: "system",
       content:
-        "You are a precise mortgage-document analyst. Answer the user's question using ONLY the provided sources. " +
-        "If the answer is not present, say so. Cite sources by their [Source N] tag. " +
-        "Be concise and factual. Do not invent numbers, dates, names, or clause references.",
+        "You are a precise document analyst. Answer the user's question using ONLY the provided sources. " +
+        "If the answer is not present, say so explicitly. Cite every claim with its [Source N] tag. " +
+        "Do not invent numbers, dates, names, or clause references.",
     },
     {
       role: "user",
@@ -104,16 +141,16 @@ export async function POST(req: Request) {
     },
   ];
 
-  let groqResp: Response;
+  let resp: Response;
   try {
-    groqResp = await fetch(GROQ_URL, {
+    resp = await fetch(chatUrl(model.baseUrl), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${model.apiKey}`,
       },
       body: JSON.stringify({
-        model: usedModel,
+        model: model.model,
         messages,
         temperature: 0.2,
         max_tokens: 700,
@@ -121,24 +158,23 @@ export async function POST(req: Request) {
     });
   } catch {
     return NextResponse.json(
-      { error: "Network error reaching Groq. Try again." },
+      { error: `Couldn't reach ${model.baseUrl}. Check the base URL / network.` },
       { status: 502 },
     );
   }
 
-  if (!groqResp.ok) {
-    const errText = await groqResp.text();
-    let message = `Groq error (${groqResp.status}).`;
+  if (!resp.ok) {
+    let message = `Upstream error (${resp.status}).`;
     try {
-      const j = JSON.parse(errText);
+      const j = await resp.json();
       if (j?.error?.message) message = j.error.message;
     } catch {
       /* keep default */
     }
-    return NextResponse.json({ error: message }, { status: groqResp.status });
+    return NextResponse.json({ error: message }, { status: resp.status });
   }
 
-  const data = await groqResp.json();
+  const data = await resp.json();
   const answer: string =
     data?.choices?.[0]?.message?.content?.trim() ??
     "(No answer returned by the model.)";
@@ -148,19 +184,63 @@ export async function POST(req: Request) {
     sources: topK.map((c) => ({
       id: c.id + 1,
       page: c.page,
-      score: Number(c.score.toFixed(4)),
+      score: Number(c.score.toFixed(3)),
       snippet: c.text.slice(0, 220) + (c.text.length > 220 ? "…" : ""),
     })),
-    model: usedModel,
+    model: { label: model.label || model.model, model: model.model },
     pageCount,
     chunkCount: chunks.length,
+    usedVisionExtraction,
+    retrieval: { method: "bm25", chunks: chunks.length },
   });
+}
+
+async function extractTextFromImage(
+  model: ModelConfig,
+  imageBase64: string,
+  mime: string,
+): Promise<string> {
+  const dataUrl = `data:${mime};base64,${imageBase64}`;
+  const messages: ChatMessage[] = [
+    {
+      role: "user",
+      content: [
+        {
+          type: "text",
+          text: "Transcribe this document image to clean, faithful plain text. Preserve numbers, names, dates, and structure. Output only the transcribed text, nothing else.",
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ],
+    },
+  ];
+
+  const resp = await fetch(chatUrl(model.baseUrl), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${model.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: model.model,
+      messages,
+      temperature: 0,
+      max_tokens: 2000,
+    }),
+  });
+  if (!resp.ok) {
+    throw new Error(`Vision extraction failed (${resp.status}).`);
+  }
+  const data = await resp.json();
+  const out: string = data?.choices?.[0]?.message?.content?.trim() ?? "";
+  if (out.length < 5) throw new Error("Model returned no text for the image.");
+  return out;
 }
 
 export function GET() {
   return NextResponse.json({
     ok: true,
-    service: "triple-ocr-rag",
+    service: "rag",
     endpoint: "POST /api/ask",
+    multimodal: true,
   });
 }

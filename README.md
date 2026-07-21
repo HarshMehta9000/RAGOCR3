@@ -1,114 +1,96 @@
-# Triple-Ocr-Rag — Free-tier Web Demo
+# TripleOCR-Rag — Interactive RAG walkthrough
 
-A lightweight, deployable RAG (Retrieval-Augmented Generation) demo for mortgage-document
-Q&A. This is a **web port** of the original
-[Triple-Ocr-Rag](https://github.com/HarshMehta9000/Triple-Ocr-Rag) project, rebuilt to
-run on the **free tiers of Vercel or Netlify**.
+A mature, multimodal walkthrough of **Retrieval-Augmented Generation**, deployable on the
+**free tiers of Vercel or Netlify**. It explains how RAG works (architectures, hybrid
+search, embeddings), shows an accurate interactive 3D view of vector retrieval, covers
+where RAG fails, and details the evals and guardrails that keep it trustworthy — then lets
+you run the pipeline with your own models.
 
-## Why a port?
+Adapted from the original
+[Triple-Ocr-Rag](https://github.com/HarshMehta9000/Triple-Ocr-Rag) project.
 
-The original is a set of Jupyter notebooks using PyTorch, FAISS, DocTR/EasyOCR/Tesseract,
-and ~1.3 GB embedding models (BGE-large). None of that fits free-tier serverless limits
-(50–250 MB function size, 10–60 s timeout, no GPU). This demo substitutes:
+## What it covers
 
-| Original | This demo | Why |
-|---|---|---|
-| DocTR / Tesseract / EasyOCR OCR | `unpdf` embedded-text extraction | No system binaries / multi-GB models |
-| BGE / MPNet dense embeddings | TF-IDF + cosine similarity | Pure JS, no torch |
-| FAISS vector index | In-memory cosine over chunks | No native deps |
-| Groq / Replicate LLM | Groq free-tier API (your key) | Same generation quality |
+- **Understanding RAG** — the four stages, families of RAG (Naive, Advanced, Modular,
+  Self-RAG, Corrective, RAG-Fusion, GraphRAG), embedding families (sparse, dense,
+  late-interaction, multimodal), and hybrid search with reranking.
+- **Vector retrieval in 3D** — an interactive point cloud where document chunks cluster by
+  domain; pick a question and watch true nearest-neighbor retrieval light up the context.
+- **Where RAG fails** — chunking, embedding, retrieval, and generation failure modes.
+- **Evals & guardrails** — retrieval metrics (Recall@k, MRR, NDCG), generation metrics
+  (Faithfulness, context precision/recall), input/output guardrails, and frameworks.
+- **Live demo** — bring your own models.
 
-The trade-off: scanned/image-only PDFs are **not** supported here (use the original
-notebooks locally for those). Text-based PDFs and pasted text work fully.
+## Multimodal input
 
-## Verified
+- **PDF** — embedded text extracted (`unpdf`).
+- **Image** — transcribed by a vision-capable model you configure (multimodal chat).
+- **Text** — pasted directly.
 
-- `npm run test:rag` — 4 unit tests covering chunking, retrieval ranking, context
-  formatting, and the empty-corpus edge case.
-- `npm run build` — clean production build.
-- End-to-end via the live server: PDF upload → text extraction → chunking →
-  retrieval → Groq proxy all confirmed (a fake key returns Groq's `401`, proving the
-  full pipeline runs).
+Scanned/image-only PDFs aren't OCR'd locally on free tier — attach them as an image so a
+vision model transcribes them.
 
-## Security model (bring your own key)
+## Bring your own models (no vendor lock-in)
 
-- No API keys are stored in this repo, env vars, or the deployed function.
-- The user enters their **own** Groq key in the UI.
-- Stored in `sessionStorage` by default (cleared when the tab closes), or `localStorage`
-  if "Remember" is checked — entirely client-side.
-- Sent only to this site's `/api/ask` route over HTTPS, which forwards it to Groq and
-  discards it immediately. Nothing is logged or persisted.
-- Get a free key at <https://console.groq.com/keys>.
+No provider is hard-coded. You configure up to **three** model slots, each pointing at any
+**OpenAI-compatible** `/chat/completions` endpoint (OpenAI, Together, Mistral, Anyscale,
+Ollama, vLLM, …). For each slot you set a label, base URL, model name, and API key, then
+pick which slot to run a query with. Keys live only in your browser's `localStorage` and
+are sent solely as the Authorization header for your own request over HTTPS — never logged
+or persisted server-side.
+
+## How the demo retrieval works (and its limits)
+
+This demo uses **Okapi BM25** sparse retrieval (pure TS, no torch/FAISS) so it fits
+free-tier serverless limits. The explainer section covers how production systems fuse BM25
+with dense embeddings (BGE / E5 / MPNet) via reciprocal rank fusion and a cross-encoder
+reranker — the same stack the original project uses.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
-# open http://localhost:3000
-```
-
-Run the retrieval/chunking tests:
-
-```bash
-npm run test:rag
+npm run dev        # http://localhost:3000
+npm run test:rag   # chunking + BM25 unit tests
 ```
 
 ## Deploy
 
-### Vercel (recommended)
-
-1. Push this folder to a GitHub repo.
-2. Import it at <https://vercel.com/new>.
-3. Framework preset: **Next.js** (auto-detected). No env vars required.
-4. Deploy. That's it.
-
-Or via CLI:
-
+### Vercel
 ```bash
 npm i -g vercel
-vercel        # preview
-vercel --prod # production
+vercel --prod
 ```
+Or import the repo at <https://vercel.com/new> (Next.js preset, no env vars needed).
 
 ### Netlify
-
-1. Push this folder to a GitHub repo.
-2. New site from Git at <https://app.netlify.com/start>.
-3. Build command `npm run build`, publish `.next`, and add the
-   `@netlify/plugin-nextjs` plugin (already in `netlify.toml`).
-4. Deploy.
-
-Or via CLI:
-
 ```bash
 npm i -g netlify-cli
-netlify deploy        # preview
-netlify deploy --prod # production
+netlify deploy --prod
 ```
+Build command `npm run build`, publish `.next`, with the `@netlify/plugin-nextjs` plugin
+(already declared in `netlify.toml`).
 
 ## Project layout
 
 ```
 src/
   app/
-    api/ask/route.ts   # POST handler: extract → chunk → retrieve → Groq
-    components/         # ApiKeyPanel, DocumentPanel
+    api/ask/route.ts        # provider-agnostic, multimodal: extract → chunk → BM25 → generate
+    components/              # Hero, RagExplainer, VectorSearch3D, FailureModes, EvalsGuardrails, Demo, …
     layout.tsx, page.tsx, globals.css
   lib/
-    rag.ts             # chunkText, retrieve (TF-IDF cosine), buildContext
-    pdf.ts             # unpdf wrapper
-    rag.test.ts        # node:test unit tests
+    rag.ts                  # semantic chunking + Okapi BM25
+    pdf.ts                  # unpdf wrapper
+    models.ts               # 3-slot OpenAI-compatible model config
 vercel.json, netlify.toml
 ```
 
-## Limits to be aware of (free tier)
-
-- Max PDF upload: 8 MB (client-enforced) — keeps request body within platform limits.
-- First 200k characters of a document are indexed per request.
+## Free-tier limits to be aware of
+- Max upload: 8 MB (client-enforced).
+- First 200k characters indexed per request.
 - Top-5 retrieved chunks sent as context.
-- Function runtime: Node.js, up to 60 s on Vercel / Netlify default.
+- Node runtime, up to 60 s.
 
 ## License
-
 Demo code: MIT. Original project © Harsh Mehta — see the upstream repo.
