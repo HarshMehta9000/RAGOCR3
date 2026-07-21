@@ -49,6 +49,28 @@ pick which slot to run a query with. Keys live only in your browser's `localStor
 are sent solely as the Authorization header for your own request over HTTPS — never logged
 or persisted server-side.
 
+## Security & privacy (actually enforced, not just claimed)
+
+This demo implements real guardrails on both sides of the model, so the claims are honest:
+
+- **Input masking** (`src/lib/pii.ts`): identifiers (email, SSN, phone, card, DOB, labelled
+  MRN/Member/Account/Policy/Claim numbers) and **secrets** (OpenAI/Groq-style keys, AWS
+  `AKIA*`, JWTs) are detected and masked *before* chunking, retrieval, and generation. The
+  model only ever sees de-identified text.
+- **Output scan**: the model's answer is re-scanned for any leaked identifier or secret and
+  redacted in-place before it is returned to the UI. Each response reports
+  `security.inputMasked` and `security.leaksBlocked`.
+- **Trust boundary / vault pattern**: the live pipeline illustrates the recommended
+  production shape — a reversible token vault inside your VPC that holds the mapping, while
+  only masked tags traverse the network. (The reference deployment masks in-process; a
+  self-hosted deployment keeps the vault fully on-prem so raw PHI never leaves the company.)
+- **No key exposure**: model keys are client-side only; they are never embedded in prompts,
+  documents, or responses, and the output guardrail would redact one if it ever appeared.
+
+Pattern-based detection is intentionally conservative. Production systems layer NER
+(Microsoft Presidio, spaCy, AWS Comprehend Medical) and a managed tokenization vault on top
+of the same two-stage guardrail contract.
+
 ## How the demo retrieval works (and its limits)
 
 This demo uses **Okapi BM25** sparse retrieval (pure TS, no torch/FAISS) so it fits

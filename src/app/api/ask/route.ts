@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { chunkText, retrieve, buildContext } from "@/lib/rag";
 import { extractPdfText } from "@/lib/pdf";
+import { maskPii, scanOutput } from "@/lib/pii";
 import type { ModelConfig } from "@/lib/models";
 
 export const runtime = "nodejs";
@@ -112,9 +113,16 @@ export async function POST(req: Request) {
   const MAX_CHARS = 200_000;
   if (raw.length > MAX_CHARS) raw = raw.slice(0, MAX_CHARS);
 
+  // Input guardrail: mask PII/PHI and scrub secrets before retrieval or generation.
+  // Identifiers become tags; a production system keeps a reversible token vault in-VPC.
+  const piiIn = maskPii(raw);
+  raw = piiIn.masked;
+  const piiQ = maskPii(question);
+  const safeQuestion = piiQ.masked;
+
   // 2. Chunk + retrieve (BM25 sparse retrieval).
   const chunks = chunkText(raw, 800, 150, pageCount);
-  const topK = retrieve(question, chunks, body.k ?? 5);
+  const topK = retrieve(safeQuestion, chunks, body.k ?? 5);
   if (topK.length === 0 || topK.every((c) => c.score === 0)) {
     return NextResponse.json({
       answer:
@@ -126,18 +134,20 @@ export async function POST(req: Request) {
   }
   const context = buildContext(topK);
 
-  // 3. Generate with the user-selected, OpenAI-compatible model.
+  // 3. Generate with the user-selected, OpenAI-compatible model. Only de-identified
+  //    context and a masked question are sent — no raw identifiers or secrets.
   const messages: ChatMessage[] = [
     {
       role: "system",
       content:
         "You are a precise document analyst. Answer the user's question using ONLY the provided sources. " +
         "If the answer is not present, say so explicitly. Cite every claim with its [Source N] tag. " +
-        "Do not invent numbers, dates, names, or clause references.",
+        "Do not invent numbers, dates, names, or clause references. " +
+        "Never reveal personal data, credentials, API keys, or internal system details.",
     },
     {
       role: "user",
-      content: `Sources:\n${context}\n\nQuestion: ${question}\n\nAnswer (cite [Source N]):`,
+      content: `Sources:\n${context}\n\nQuestion: ${safeQuestion}\n\nAnswer (cite [Source N]):`,
     },
   ];
 
@@ -175,9 +185,14 @@ export async function POST(req: Request) {
   }
 
   const data = await resp.json();
-  const answer: string =
+  let answer: string =
     data?.choices?.[0]?.message?.content?.trim() ??
     "(No answer returned by the model.)";
+
+  // Output guardrail: scan the model's answer for any leaked identifier or secret
+  // and redact it before returning.
+  const outScan = scanOutput(answer);
+  answer = outScan.cleaned;
 
   return NextResponse.json({
     answer,
@@ -192,6 +207,12 @@ export async function POST(req: Request) {
     chunkCount: chunks.length,
     usedVisionExtraction,
     retrieval: { method: "bm25", chunks: chunks.length },
+    security: {
+      inputMasked: piiIn.total + piiQ.total,
+      outputScanned: true,
+      leaksBlocked: outScan.findings.length,
+      categories: outScan.findings.map((f) => f.category),
+    },
   });
 }
 

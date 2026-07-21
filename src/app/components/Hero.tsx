@@ -26,7 +26,8 @@ export default function Hero() {
             architectures, hybrid search, embedding families, an accurate 3D view of
             vector retrieval, where it fails, and how evals and guardrails keep it
             trustworthy. Works across healthcare claims, insurance, mortgages,
-            finance, and long-form text. Run it with your own models.
+            finance, and long-form text, with PII masked and secrets scrubbed before
+            anything reaches a model. Run it with your own models.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -46,7 +47,7 @@ export default function Hero() {
               <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Hybrid retrieval (BM25 + dense)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-alert" /> Cited, grounded answers
+              <span className="h-1.5 w-1.5 rounded-full bg-alert" /> PII-masked · guardrailed
             </span>
           </div>
         </div>

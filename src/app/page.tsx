@@ -26,8 +26,9 @@ export default function Page() {
             </h2>
             <p className="mt-4 text-slate-600 dark:text-slate-300">
               Configure up to three OpenAI-compatible models, point at a PDF, image, or
-              pasted text, and ask a question. You&apos;ll get a grounded answer with BM25
-              retrieval scores and cited sources. No data is stored server-side.
+              pasted text, and ask a question. Identifiers and secrets are masked before
+              the model and the answer is scanned for leakage — you get a grounded,
+              cited response with BM25 scores. No keys or data are stored server-side.
             </p>
           </div>
           <div className="mt-10">

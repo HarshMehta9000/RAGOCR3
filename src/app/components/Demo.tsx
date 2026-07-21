@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, SendHorizontal, Sparkles, ScanText } from "lucide-react";
+import { Loader2, SendHorizontal, Sparkles, ScanText, ShieldCheck, ShieldAlert, Lock } from "lucide-react";
 import ModelConfigPanel from "./ModelConfigPanel";
 import DocumentPanel from "./DocumentPanel";
 import { emptySlots, type ModelSlot, type ModelConfig } from "@/lib/models";
@@ -13,10 +13,12 @@ interface AskResponse {
   pageCount?: number; chunkCount?: number;
   usedVisionExtraction?: boolean;
   retrieval?: { method: string; chunks: number };
+  security?: { inputMasked: number; outputScanned: boolean; leaksBlocked: number };
 }
 interface Turn {
   q: string; a: string; sources: Source[];
   modelLabel?: string; usedVision?: boolean; method?: string;
+  inputMasked?: number; leaksBlocked?: number;
   error?: boolean;
 }
 
@@ -83,6 +85,8 @@ export default function Demo() {
           modelLabel: data.model?.label || data.model?.model,
           usedVision: data.usedVisionExtraction,
           method: data.retrieval?.method,
+          inputMasked: data.security?.inputMasked,
+          leaksBlocked: data.security?.leaksBlocked,
         }]);
       }
       setQuestion("");
@@ -174,6 +178,19 @@ export default function Demo() {
                       <ScanText size={11} /> vision extraction
                     </span>
                   )}
+                  {(t.inputMasked ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-alert/10 px-2 py-0.5 text-alert">
+                      <ShieldCheck size={11} /> {t.inputMasked} PII masked
+                    </span>
+                  )}
+                  {(t.leaksBlocked ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-alert/10 px-2 py-0.5 text-alert">
+                      <ShieldAlert size={11} /> {t.leaksBlocked} leak blocked
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400">
+                    <Lock size={11} /> output scanned
+                  </span>
                 </div>
               )}
 
